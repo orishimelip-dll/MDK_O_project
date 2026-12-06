@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+.venv/
+venv/
+env/
+
+# Django
+staticfiles/
+media/
+*.log
+
+.env
+.env.*
+
+.idea/
+.vscode/
+.DS_Store
+
+.pytest_cache/
+.mypy_cache/

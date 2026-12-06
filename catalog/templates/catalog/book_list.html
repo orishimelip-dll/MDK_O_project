@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Книги{% endblock %}
+
+{% block content %}
+<h1>Список книг</h1>
+
+<form method="get" action="{% url 'catalog:book_search' %}">
+    <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Поиск по названию">
+    <button type="submit">Найти</button>
+</form>
+
+<ul>
+    {% for book in books %}
+        <li>
+            <a href="{% url 'catalog:book_detail' book.pk %}">{{ book.title }}</a>
+            — {{ book.author.name }}, {{ book.publication_year }}
+        </li>
+    {% empty %}
+        <li>Книг не найдено.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
