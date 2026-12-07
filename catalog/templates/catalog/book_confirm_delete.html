@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление книги{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="bi bi-trash"></i> Удаление книги</h3>
+            </div>
+            <div class="card-body">
+                <p>Вы уверены, что хотите удалить книгу?</p>
+                <p class="fs-5"><strong>{{ object.title }}</strong><br>
+                   <span class="text-muted small">{{ object.author.name }} · {{ object.publication_year }}</span>
+                </p>
+                <p class="text-danger small">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Вместе с книгой будут удалены все связанные выдачи.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                        <a href="{% url 'catalog:book_detail' object.pk %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

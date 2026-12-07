@@ -5,44 +5,78 @@
 
 {% block content %}
 <div class="row">
-    <div class="col-lg-8">
+    <div class="col-lg-9">
         <h1 class="mb-3">Список книг</h1>
 
-        <form method="get" action="{% url 'catalog:book_search' %}" class="mb-4">
-            <div class="input-group">
-                <input type="search" name="q" value="{{ search_query }}"
-                       class="form-control" placeholder="Поиск по названию">
-                <button class="btn btn-primary" type="submit">
-                    <i class="bi bi-search"></i> Найти
-                </button>
+        <!-- GET-форма фильтрации -->
+        <form method="get" class="card card-body mb-4 shadow-sm">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">{{ filter_form.q.label }}</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ filter_form.author.id_for_label }}">{{ filter_form.author.label }}</label>
+                    {{ filter_form.author }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ filter_form.genre.id_for_label }}">{{ filter_form.genre.label }}</label>
+                    {{ filter_form.genre }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ filter_form.year_from.id_for_label }}">{{ filter_form.year_from.label }}</label>
+                    {{ filter_form.year_from }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ filter_form.year_to.id_for_label }}">{{ filter_form.year_to.label }}</label>
+                    {{ filter_form.year_to }}
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        {{ filter_form.is_active }}
+                        <label class="form-check-label" for="{{ filter_form.is_active.id_for_label }}">
+                            {{ filter_form.is_active.label }}
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Фильтр
+                    </button>
+                    <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary w-100">Сброс</a>
+                </div>
             </div>
         </form>
 
+        <!-- Результаты -->
         <div class="row g-3">
             {% for book in books %}
                 <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h5 class="card-title">{{ book.title }}</h5>
+                            <h5 class="card-title">
+                                {{ book.title }}
+                                {% if not book.is_active %}
+                                    <span class="badge bg-secondary">Неактивна</span>
+                                {% endif %}
+                            </h5>
                             <p class="card-text text-muted mb-2">
                                 {{ book.author.name }} · {{ book.publication_year }}
-                                <span class="badge bg-secondary">{{ book.publication_year|age_label }}</span>
+                                <span class="badge bg-light text-dark">{{ book.publication_year|age_label }}</span>
                             </p>
-                            <p class="card-text small">ISBN: {{ book.isbn|isbn_format }}</p>
+                            <p class="card-text small mb-1">ISBN: {{ book.isbn|isbn_format }}</p>
+                            <p class="card-text small text-muted">{{ book.genre }}</p>
                         </div>
                         <div class="card-footer d-flex justify-content-between">
                             <button type="button" class="btn btn-outline-secondary btn-sm"
                                     data-bs-toggle="modal" data-bs-target="#modal{{ book.pk }}">
                                 <i class="bi bi-eye"></i> Быстрый просмотр
                             </button>
-                            <a href="{% url 'catalog:book_detail' book.pk %}" class="btn btn-primary btn-sm">
-                                Подробнее
-                            </a>
+                            <a href="{% url 'catalog:book_detail' book.pk %}" class="btn btn-primary btn-sm">Подробнее</a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Модальное окно -->
                 <div class="modal fade" id="modal{{ book.pk }}" tabindex="-1">
                     <div class="modal-dialog">
                         <div class="modal-content">
@@ -63,32 +97,43 @@
                     </div>
                 </div>
             {% empty %}
-                <div class="col-12"><div class="alert alert-info">Книг не найдено.</div></div>
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Ничего не найдено. Попробуйте изменить условия фильтра.
+                    </div>
+                </div>
             {% endfor %}
         </div>
 
+        <!-- Пагинация с сохранением GET-параметров -->
         {% if is_paginated %}
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
                 {% if page_obj.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}">←</a>
+                        <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">←</a>
                     </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">←</span></li>
                 {% endif %}
+
                 <li class="page-item active">
                     <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
                 </li>
+
                 {% if page_obj.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}">→</a>
+                        <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">→</a>
                     </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">→</span></li>
                 {% endif %}
             </ul>
         </nav>
         {% endif %}
     </div>
 
-    <div class="col-lg-4 mt-4 mt-lg-0">
+    <div class="col-lg-3 mt-4 mt-lg-0">
         {% show_popular_books 5 %}
     </div>
 </div>

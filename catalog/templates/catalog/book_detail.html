@@ -23,14 +23,16 @@
         </p>
         <p><strong>Жанр:</strong> {{ book.genre }}</p>
         <p><strong>ISBN:</strong> {{ book.isbn|isbn_format }}</p>
-        <p>
-            <strong>Статус:</strong>
-            {% if book.is_available %}
-                <span class="badge bg-success">Доступна</span>
-            {% else %}
-                <span class="badge bg-danger">Выдана</span>
-            {% endif %}
-        </p>
+            <p>
+                <strong>Статус:</strong>
+                {% if not book.is_active %}
+                    <span class="badge bg-secondary">Неактивна</span>
+                {% elif book.is_available %}
+                    <span class="badge bg-success">Доступна</span>
+                {% else %}
+                    <span class="badge bg-danger">Выдана</span>
+                {% endif %}
+            </p>
 
         {% if book.loans.all %}
         <h5 class="mt-4">История выдач</h5>
@@ -56,4 +58,13 @@
 </div>
 
 <a href="{% url 'catalog:book_list' %}" class="btn btn-secondary mt-3">← Назад к списку</a>
+<div class="d-flex gap-2 mt-3">
+    <a href="{% url 'catalog:book_list' %}" class="btn btn-secondary">← К списку</a>
+    <a href="{% url 'catalog:book_edit' book.pk %}" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Изменить
+    </a>
+    <a href="{% url 'catalog:book_delete' book.pk %}" class="btn btn-outline-danger">
+        <i class="bi bi-trash"></i> Удалить
+    </a>
+</div>
 {% endblock %}

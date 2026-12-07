@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Author(models.Model):
@@ -27,7 +28,6 @@ class Book(models.Model):
         related_name='books',
         verbose_name='Автор',
     )
-
     readers = models.ManyToManyField(
         'readers.Reader',
         through='readers.Loan',
@@ -35,6 +35,10 @@ class Book(models.Model):
         blank=True,
         verbose_name='Читатели',
     )
+
+    is_active = models.BooleanField('Активна', default=True)
+    created_at = models.DateTimeField('Добавлена', auto_now_add=True, null=True, blank=True)
+    updated_at = models.DateTimeField('Обновлена', auto_now=True, null=True, blank=True)
 
     class Meta:
         verbose_name = 'Книга'
@@ -46,4 +50,6 @@ class Book(models.Model):
 
     @property
     def is_available(self):
+        if not self.is_active:
+            return False
         return not self.loans.filter(status__in=['issued', 'overdue']).exists()
