@@ -1,8 +1,62 @@
 {% extends 'base.html' %}
+{% load catalog_tags %}
 
 {% block title %}Главная{% endblock %}
 
 {% block content %}
-<h1>Добро пожаловать в библиотеку!</h1>
-<p>Это главная страница проекта «Библиотека».</p>
+<h1 class="mb-4">Добро пожаловать в библиотеку!</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-book" style="font-size:2rem"></i>
+                <h6 class="mt-2">Книг</h6>
+                <h2>{{ total_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person" style="font-size:2rem"></i>
+                <h6 class="mt-2">Читателей</h6>
+                <h2>{{ total_readers }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-left-right" style="font-size:2rem"></i>
+                <h6 class="mt-2">Активных выдач</h6>
+                <h2>{{ active_loans }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-pencil" style="font-size:2rem"></i>
+                <h6 class="mt-2">Авторов</h6>
+                <h2>{{ total_authors }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="alert alert-info">
+            Всего в каталоге: <strong>{% total_books %}</strong> книг.
+            Средний год издания: <strong>{% average_publication_year %}</strong>.
+        </div>
+        <a href="{% url 'catalog:book_list' %}" class="btn btn-primary">
+            <i class="bi bi-list-ul"></i> Перейти к книгам
+        </a>
+    </div>
+    <div class="col-md-4">
+        {% show_popular_books 5 %}
+    </div>
+</div>
 {% endblock %}

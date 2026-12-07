@@ -1,14 +1,12 @@
-from django.shortcuts import render, redirect
+from django.views.generic import CreateView
+from django.urls import reverse_lazy
+
+from .models import Reader
 from .forms import ReaderForm
 
 
-def reader_create(request):
-    if request.method == 'POST':
-        form = ReaderForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('core:index')
-    else:
-        form = ReaderForm()
-
-    return render(request, 'readers/reader_form.html', {'form': form})
+class ReaderCreateView(CreateView):
+    model = Reader
+    form_class = ReaderForm
+    template_name = 'readers/reader_form.html'
+    success_url = reverse_lazy('core:index')

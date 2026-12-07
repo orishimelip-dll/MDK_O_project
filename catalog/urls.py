@@ -1,10 +1,11 @@
 from django.urls import path
-from . import views
+from .views import BookListView, BookDetailView, BookCreateView
 
 app_name = 'catalog'
 
 urlpatterns = [
-    path('', views.book_list, name='book_list'),
-    path('search/', views.book_search, name='book_search'),
-    path('<int:pk>/', views.book_detail, name='book_detail'),
+    path('', BookListView.as_view(), name='book_list'),
+    path('search/', BookListView.as_view(), name='book_search'),
+    path('new/', BookCreateView.as_view(), name='book_create'),
+    path('<int:pk>/', BookDetailView.as_view(), name='book_detail'),
 ]

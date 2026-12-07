@@ -1,8 +1,8 @@
 from django.urls import path
-from . import views
+from .views import ReaderCreateView
 
 app_name = 'readers'
 
 urlpatterns = [
-    path('create/', views.reader_create, name='create'),
+    path('create/', ReaderCreateView.as_view(), name='create'),
 ]

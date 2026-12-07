@@ -7,5 +7,8 @@ class ReaderForm(forms.ModelForm):
         model = Reader
         fields = ['full_name', 'ticket_number', 'phone', 'address']
         widgets = {
-            'address': forms.Textarea(attrs={'rows': 3}),
+            'full_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'ticket_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
